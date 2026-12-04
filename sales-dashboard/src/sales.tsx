@@ -7,23 +7,24 @@ export type Sale ={
     revenue: number;
 }
 
-export async function loadSales(): Promise<Sale[]> {
-    const response =await fetch("/sales.csv");
-    const text = await response.text();
+export async function loadSales(): Promise<Sale[]>{
+    const response = await fetch("/sales.csv");
+    if (!response.ok) {
+        throw new Error(`Unable to load sales: ${response.status} ${response.statusText}`);
+    }
 
-    const results=Papa.parse<Record<string,string>>(text, {
-        header:true,
+    const text= await response.text();
+
+    const results=Papa.parse<Record<string, string>>(text,{
+        header: true,
         skipEmptyLines: true,
     });
-
-
-    return results.data
-    .map((row)=>({
-        date:row.date,
-        region: row.region,
-        product: row.product,
-        revenue: Number(row.revenue),
-    }))
-    .filter((sale)=> !isNaN(sale.revenue));
-};
-
+        return results.data
+        .map((row)=>({
+            date: row.date?.trim() ?? '',
+            region: row.region?.trim() ?? '',
+            product: row.product?.trim() ?? '',
+            revenue: Number(row.revenue?.trim())
+        }))
+    .filter((Sale)=>!isNaN(Sale.revenue))
+}
